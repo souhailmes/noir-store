@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -287,7 +288,10 @@ h1 span {color:var(--gold)}
   grid-column:1/-1;
   text-align:center;
 }
+</style>
+</head>
 
+<style>
 .promo {
   margin:0 7%;
   padding:60px 8%;
@@ -516,6 +520,7 @@ footer a {display:block;margin:10px 0}
 @media(max-width:950px) {
   .products {grid-template-columns:repeat(3,1fr)}
 }
+
 @media(max-width:700px) {
   header {padding:12px 4%}
   .logo {font-size:23px}
@@ -537,6 +542,7 @@ footer a {display:block;margin:10px 0}
   footer>div:first-child {grid-column:1/-1}
   .promo {margin:0 5%;padding:40px 7%}
 }
+
 @media(max-width:420px) {
   .search {width:145px}
   .product-image {height:155px}
@@ -544,13 +550,7 @@ footer a {display:block;margin:10px 0}
   .product-desc {font-size:10px}
   .price-row {align-items:flex-start;flex-direction:column}
   .header-actions {gap:5px}
-  .icon-btn,.cart-btn {padding:9px}
-  .quick-layout,.form-grid {grid-template-columns:1fr}
-  .quick-layout img {height:220px}
-  .field.full {grid-column:auto}
-  .admin-grid {grid-template-columns:1fr}
-}
-</style>
+
 </head>
 
 <body>
@@ -579,10 +579,7 @@ footer a {display:block;margin:10px 0}
   <div class="hero-content">
     <div class="eyebrow">L'ART DU LUXE</div>
     <h1>Elegance is<br><span>an attitude.</span></h1>
-    <p>
-      Découvrez une sélection exclusive de produits
-      premium qui reflètent votre style et votre personnalité.
-    </p>
+    <p>Découvrez une sélection exclusive de produits premium qui reflètent votre style et votre personnalité.</p>
     <div class="hero-buttons">
       <a href="#shop" class="gold-link">DÉCOUVRIR</a>
       <a href="#categories" class="outline-link">NOS COLLECTIONS</a>
@@ -656,6 +653,8 @@ footer a {display:block;margin:10px 0}
   <div class="result-count" id="resultCount"></div>
   <div class="products" id="products"></div>
 </section>
+</body>
+</html>
 
 <section class="promo">
   <div class="eyebrow">OFFRE EXCLUSIVE</div>
@@ -724,7 +723,7 @@ footer a {display:block;margin:10px 0}
     </details>
     <details>
       <summary>Quels sont les moyens de paiement ?</summary>
-      <p>Le paiement à la livraison peut être proposé selon votre zone.</p>
+      <p>Paiement à la livraison ou par carte bancaire via ChariPay.</p>
     </details>
     <details>
       <summary>Comment passer une commande ?</summary>
@@ -767,15 +766,12 @@ footer a {display:block;margin:10px 0}
   </div>
 </footer>
 
-<!-- PANIER -->
-
 <div class="overlay" id="cartOverlay" onclick="outsideClose(event,'cartOverlay')">
   <div class="drawer">
     <div class="drawer-head">
       <h2>Votre panier</h2>
       <button class="close" onclick="closeModal('cartOverlay')">×</button>
     </div>
-
     <div id="cartItems"></div>
 
     <div class="coupon">
@@ -802,8 +798,6 @@ footer a {display:block;margin:10px 0}
   </div>
 </div>
 
-<!-- APERÇU PRODUIT -->
-
 <div class="overlay" id="quickOverlay" onclick="outsideClose(event,'quickOverlay')">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('quickOverlay')">×</button>
@@ -811,648 +805,1142 @@ footer a {display:block;margin:10px 0}
   </div>
 </div>
 
-<!-- COMMANDE -->
-
-<div class="overlay" id="checkoutOverlay" onclick="outsideClose(event,'checkoutOverlay')">
+<!-- CHECKOUT -->
+<div class="overlay" id="checkoutOverlay">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('checkoutOverlay')">×</button>
-    <h2>Finaliser la commande</h2>
+    <h2>Finaliser votre commande</h2>
+    <p class="note">Remplissez vos informations pour confirmer votre achat.</p>
 
-    <form id="checkoutForm" class="form-grid">
-      <div class="field">
-        <label>Nom complet</label>
-        <input name="name" required>
+    <form id="checkoutForm" onsubmit="placeOrder(event)">
+      <div class="form-grid">
+        <div class="field">
+          <label>Nom complet *</label>
+          <input name="name" required placeholder="Votre nom">
+        </div>
+        <div class="field">
+          <label>Téléphone *</label>
+          <input name="phone" type="tel" required placeholder="06XXXXXXXX">
+        </div>
+        <div class="field full">
+          <label>Email</label>
+          <input name="email" type="email" placeholder="email@example.com">
+        </div>
+        <div class="field full">
+          <label>Adresse complète *</label>
+          <input name="address" required placeholder="Rue, quartier, ville">
+        </div>
+        <div class="field">
+          <label>Ville *</label>
+          <input name="city" required placeholder="Votre ville">
+        </div>
+        <div class="field">
+          <label>Mode de paiement</label>
+          <select name="payment">
+            <option value="Paiement à la livraison">Paiement à la livraison</option>
+            <option value="Carte bancaire">Carte bancaire</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Remarques</label>
+          <textarea name="notes" placeholder="Informations supplémentaires..."></textarea>
+        </div>
       </div>
-      <div class="field">
-        <label>Téléphone</label>
-        <input name="phone" type="tel" required>
+
+      <div class="total-line final">
+        <span>Total à payer</span>
+        <span id="checkoutTotal">0 DH</span>
       </div>
-      <div class="field">
-        <label>Ville</label>
-        <input name="city" required>
-      </div>
-      <div class="field">
-        <label>Email</label>
-        <input name="email" type="email">
-      </div>
-      <div class="field full">
-        <label>Adresse complète</label>
-        <textarea name="address" required></textarea>
-      </div>
-      <div class="field full">
-        <label>Paiement</label>
-        <select name="payment">
-          <option>Paiement à la livraison</option>
-        </select>
-      </div>
-      <div class="field full">
-        <button class="checkout" type="submit">CONFIRMER MA COMMANDE</button>
-      </div>
+
+      <button class="checkout" type="submit">
+        CONFIRMER LA COMMANDE
+      </button>
     </form>
   </div>
 </div>
 
-<!-- ADMINISTRATION -->
-
-<div class="overlay" id="adminOverlay" onclick="outsideClose(event,'adminOverlay')">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('adminOverlay')">×</button>
-    <h2>Administration NOIRÉ</h2>
-    <div id="adminContent"></div>
+<!-- FAVORITES -->
+<div class="overlay" id="favoritesOverlay"
+     onclick="outsideClose(event,'favoritesOverlay')">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h2>Mes favoris ♥</h2>
+      <button class="close" onclick="closeModal('favoritesOverlay')">×</button>
+    </div>
+    <div id="favoriteItems"></div>
   </div>
 </div>
 
+<!-- ADMIN LOGIN -->
+<div class="overlay" id="adminLoginOverlay">
+  <div class="modal" style="max-width:420px">
+    <button class="modal-close" onclick="closeModal('adminLoginOverlay')">×</button>
+    <h2>Administration</h2>
+    <p class="note">Connectez-vous pour gérer votre boutique.</p>
+
+    <form onsubmit="adminLogin(event)">
+      <div class="field" style="margin-top:20px">
+        <label>Mot de passe</label>
+        <input id="adminPassword" type="password"
+               placeholder="Mot de passe" required>
+      </div>
+      <p id="adminError" class="note"></p>
+      <button class="checkout" type="submit">SE CONNECTER</button>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="overlay" id="adminOverlay">
+  <div class="modal" style="max-width:950px">
+    <button class="modal-close" onclick="adminLogout()">×</button>
+    <h2>NOIRÉ Dashboard</h2>
+    <p class="note">Gestion de votre marketplace.</p>
+
+    <div class="admin-grid">
+      <div class="admin-stat">
+        Produits
+        <strong id="adminProducts">0</strong>
+      </div>
+      <div class="admin-stat">
+        Commandes
+        <strong id="adminOrders">0</strong>
+      </div>
+      <div class="admin-stat">
+        Chiffre d'affaires
+        <strong id="adminRevenue">0 DH</strong>
+      </div>
+    </div>
+
+    <div class="admin-actions">
+      <button onclick="showAdminSection('products')">Produits</button>
+      <button onclick="showAdminSection('orders')">Commandes</button>
+      <button onclick="showAdminSection('add')">Ajouter un produit</button>
+      <button onclick="exportOrders()">Exporter commandes</button>
+    </div>
+
+    <div id="adminContent" style="margin-top:25px"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
 <div class="toast" id="toast"></div>
 
 <script>
-"use strict";
-
-const WHATSAPP_NUMBER = "212695979661;
-const SHIPPING_PRICE = 30;
-const FREE_SHIPPING_LIMIT = 1000;
-const COUPON_CODE = "NOIRE10";
-const COUPON_RATE = 0.10;
+/* =================================
+   NOIRE - MAIN JAVASCRIPT
+================================= */
 
 const defaultProducts = [
-{id:1,name:"Classic Sneakers",cat:"Mode",price:650,oldPrice:750,badge:"BESTSELLER",desc:"Style moderne et confort.",rating:4.9,img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700"},
-{id:2,name:"Luxury Perfume",cat:"Parfums",price:480,oldPrice:0,badge:"NEW",desc:"Une fragrance élégante.",rating:4.8,img:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=700"},
-{id:3,name:"Premium Watch",cat:"Accessoires",price:890,oldPrice:1050,badge:"BESTSELLER",desc:"Une touche de distinction.",rating:4.9,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700"},
-{id:4,name:"Wireless Headphones",cat:"Tech",price:750,oldPrice:0,badge:"NEW",desc:"Un son de haute qualité.",rating:4.7,img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700"},
-{id:5,name:"Elegant Handbag",cat:"Mode",price:590,oldPrice:690,badge:"SALE",desc:"Élégance au quotidien.",rating:4.8,img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=700"},
-{id:6,name:"Modern Sunglasses",cat:"Accessoires",price:350,oldPrice:0,badge:"NEW",desc:"Le détail qui fait la différence.",rating:4.6,img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700"},
-{id:7,name:"Smart Speaker",cat:"Tech",price:520,oldPrice:0,badge:"POPULAR",desc:"La technologie à votre portée.",rating:4.7,img:"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=700"},
-{id:8,name:"Premium Fragrance",cat:"Parfums",price:620,oldPrice:750,badge:"SALE",desc:"Une signature inoubliable.",rating:4.9,img:"https://images.unsplash.com/photo-1594035910387-fea47794261f?w=700"},
-{id:9,name:"Leather Jacket",cat:"Mode",price:1200,oldPrice:0,badge:"NEW",desc:"Un classique intemporel.",rating:4.8,img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=700"},
-{id:10,name:"Luxury Bag",cat:"Accessoires",price:950,oldPrice:1100,badge:"SALE",desc:"Un accessoire sophistiqué.",rating:4.9,img:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=700"},
-{id:11,name:"Modern Camera",cat:"Tech",price:1800,oldPrice:0,badge:"PREMIUM",desc:"Capturez chaque instant.",rating:4.8,img:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=700"},
-{id:12,name:"Classic Perfume",cat:"Parfums",price:550,oldPrice:0,badge:"POPULAR",desc:"Une senteur pleine de caractère.",rating:4.7,img:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=700"}
+  {
+    id:1,name:"Classic Black Jacket",category:"Mode",
+    price:650,oldPrice:800,
+    image:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=700",
+    description:"Veste élégante et moderne.",
+    rating:4.9,badge:"BEST SELLER"
+  },
+  {
+    id:2,name:"Luxury Perfume",category:"Parfums",
+    price:450,oldPrice:550,
+    image:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=700",
+    description:"Un parfum raffiné et unique.",
+    rating:4.8,badge:"POPULAR"
+  },
+  {
+    id:3,name:"Premium Watch",category:"Accessoires",
+    price:890,oldPrice:1100,
+    image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700",
+    description:"Montre au design intemporel.",
+    rating:4.9,badge:"LUXURY"
+  },
+  {
+    id:4,name:"Wireless Headphones",category:"Tech",
+    price:590,oldPrice:700,
+    image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700",
+    description:"Son premium et confort optimal.",
+    rating:4.7,badge:"NEW"
+  },
+  {
+    id:5,name:"Elegant Handbag",category:"Accessoires",
+    price:750,oldPrice:900,
+    image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=700",
+    description:"Sac élégant pour chaque occasion.",
+    rating:4.8,badge:"EXCLUSIVE"
+  },
+  {
+    id:6,name:"Modern Sneakers",category:"Mode",
+    price:520,oldPrice:650,
+    image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700",
+    description:"Style et confort au quotidien.",
+    rating:4.6,badge:"TRENDING"
+  },
+  {
+    id:7,name:"Luxury Sunglasses",category:"Accessoires",
+    price:350,oldPrice:450,
+    image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700",
+    description:"L'accessoire idéal pour votre style.",
+    rating:4.8,badge:"SALE"
+  },
+  {
+    id:8,name:"Smart Technology",category:"Tech",
+    price:1200,oldPrice:1450,
+    image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700",
+    description:"Technologie et élégance réunies.",
+    rating:4.9,badge:"PREMIUM"
+  }
 ];
 
-function readStorage(key,fallback) {
+function loadData(key,fallback){
   try {
-    const value = localStorage.getItem(key);
-    return value === null ? fallback : JSON.parse(value);
-  } catch(e) {
+    const data=localStorage.getItem(key);
+    return data ? JSON.parse(data) : fallback;
+  } catch(error) {
     return fallback;
   }
 }
 
-function writeStorage(key,value) {
-  try {
-    localStorage.setItem(key,JSON.stringify(value));
-  } catch(e) {
-    console.error("Storage error:",e);
-  }
+let products=loadData("noire_products",defaultProducts);
+let cart=loadData("noire_cart",[]);
+let favorites=loadData("noire_favorites",[]);
+let orders=loadData("noire_orders",[]);
+let currentCategory="Tous";
+let couponApplied=false;
+
+function saveData(){
+  localStorage.setItem("noire_products",JSON.stringify(products));
+  localStorage.setItem("noire_cart",JSON.stringify(cart));
+  localStorage.setItem("noire_favorites",JSON.stringify(favorites));
+  localStorage.setItem("noire_orders",JSON.stringify(orders));
 }
 
-let products = readStorage("noire-products",defaultProducts);
-if(!Array.isArray(products)) products = defaultProducts;
-
-let cart = readStorage("noire-cart",[]);
-if(!Array.isArray(cart)) cart = [];
-
-let favorites = readStorage("noire-favorites",[]);
-if(!Array.isArray(favorites)) favorites = [];
-
-let category = "Tous";
-let favoritesOnly = false;
-let couponApplied = false;
-
-function money(n) {
-  return Number(n).toLocaleString("fr-FR") + " DH";
+function money(value){
+  return Number(value).toLocaleString("fr-FR")+" DH";
 }
 
-function notify(message) {
-  const el = document.getElementById("toast");
-  el.textContent = message;
+function toast(message){
+  const el=document.getElementById("toast");
+  el.textContent=message;
   el.classList.add("show");
-
   clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(()=>{
+  window.toastTimer=setTimeout(()=>{
     el.classList.remove("show");
-  },2400);
+  },2500);
 }
 
-function updateHeader() {
-  document.getElementById("count").textContent =
-    cart.reduce((sum,item)=>sum + item.qty,0);
+/* PRODUCTS */
 
-  document.getElementById("favCount").textContent =
-    favorites.length;
-}
+function renderProducts(){
+  const container=document.getElementById("products");
+  if(!container)return;
 
-function persist() {
-  writeStorage("noire-products",products);
-}
+  const search=document.getElementById("search").value.toLowerCase();
+  const sort=document.getElementById("sort").value;
 
-function saveCart() {
-  writeStorage("noire-cart",cart);
-  updateHeader();
-  renderCart();
-}
+  let list=products.filter(p=>{
+    const matchCategory=currentCategory==="Tous" ||
+      p.category===currentCategory;
 
-function render() {
-  const query = document.getElementById("search").value.toLowerCase().trim();
-  const sort = document.getElementById("sort").value;
+    const matchSearch=p.name.toLowerCase().includes(search) ||
+      p.category.toLowerCase().includes(search);
 
-  let list = products.filter(p=>{
-    const matchesCategory = category==="Tous" || p.cat===category;
-    const matchesSearch = p.name.toLowerCase().includes(query) ||
-      p.cat.toLowerCase().includes(query);
-    const matchesFavorite = !favoritesOnly || favorites.includes(p.id);
-
-    return matchesCategory && matchesSearch && matchesFavorite;
+    return matchCategory && matchSearch;
   });
 
-  if(sort==="low") list.sort((a,b)=>a.price-b.price);
-  if(sort==="high") list.sort((a,b)=>b.price-a.price);
-  if(sort==="name") list.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort==="low")list.sort((a,b)=>a.price-b.price);
+  if(sort==="high")list.sort((a,b)=>b.price-a.price);
+  if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
 
-  document.getElementById("resultCount").textContent =
-    list.length + " produit(s) trouvé(s)";
+  document.getElementById("resultCount").textContent=
+    list.length+" produit(s) trouvé(s)";
 
-  document.getElementById("products").innerHTML = list.length ?
-    list.map(p=>`
+  container.innerHTML="";
+
+  if(!list.length){
+    container.innerHTML=
+      '<div class="empty">Aucun produit trouvé.</div>';
+    return;
+  }
+
+  list.forEach(p=>{
+    const isFav=favorites.includes(p.id);
+
+    container.innerHTML+=`
       <article class="product">
         <div class="product-image">
-          <img src="${p.img}" alt="${p.name}" loading="lazy">
-          <span class="product-badge">${p.badge || "NOIRÉ"}</span>
-          <button class="heart ${favorites.includes(p.id)?"active":""}"
-          onclick="toggleFavorite(${p.id})">♥</button>
+          <img src="${escapeHTML(p.image)}"
+               alt="${escapeHTML(p.name)}"
+               loading="lazy">
+          <span class="product-badge">
+            ${escapeHTML(p.badge||"NOIRÉ")}
+          </span>
+          <button class="heart ${isFav?"active":""}"
+            onclick="toggleFavorite(${p.id})">
+            ♥
+          </button>
         </div>
+
         <div class="product-info">
-          <div class="tag">${p.cat}</div>
-          <h3>${p.name}</h3>
-          <p class="product-desc">${p.desc}</p>
-          <div class="rating">★★★★★ ${p.rating || "5.0"}</div>
+          <div class="tag">${escapeHTML(p.category)}</div>
+          <h3>${escapeHTML(p.name)}</h3>
+          <p class="product-desc">${escapeHTML(p.description||"")}</p>
+          <div class="rating">★★★★★ ${p.rating||"5.0"}</div>
+
           <div class="price-row">
             <div>
               <span class="price">${money(p.price)}</span>
-              ${p.oldPrice ? `<span class="old-price">${money(p.oldPrice)}</span>` : ""}
+              ${p.oldPrice?
+                `<span class="old-price">${money(p.oldPrice)}</span>`:""}
             </div>
-            <button class="add" onclick="addToCart(${p.id})">+ AJOUTER</button>
+            <button class="add" onclick="addToCart(${p.id})">
+              + AJOUTER
+            </button>
           </div>
-          <button class="quick" onclick="quickView(${p.id})">APERÇU RAPIDE</button>
+
+          <button class="quick" onclick="quickView(${p.id})">
+            VOIR LE PRODUIT
+          </button>
         </div>
-      </article>
-    `).join("") :
-    '<p class="empty">Aucun produit trouvé.</p>';
+      </article>`;
+  });
 }
 
-function selectCategory(cat) {
-  category = cat;
-  favoritesOnly = false;
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
 
-  document.querySelectorAll(".filter").forEach(b=>{
-    b.classList.toggle("active",b.dataset.cat===cat);
+function selectCategory(category){
+  currentCategory=category;
+
+  document.querySelectorAll(".filter").forEach(btn=>{
+    btn.classList.toggle(
+      "active",btn.dataset.cat===category
+    );
   });
 
-  document.getElementById("shop").scrollIntoView({behavior:"smooth"});
-  render();
-}
-
-function toggleFavorite(id) {
-  if(favorites.includes(id)) {
-    favorites = favorites.filter(x=>x!==id);
-    notify("Retiré des favoris");
-  } else {
-    favorites.push(id);
-    notify("Ajouté aux favoris ♥");
-  }
-
-  writeStorage("noire-favorites",favorites);
-  updateHeader();
-  render();
-}
-
-function showFavorites() {
-  favoritesOnly = true;
-  category = "Tous";
-
-  document.querySelectorAll(".filter").forEach(b=>{
-    b.classList.toggle("active",b.dataset.cat==="Tous");
+  renderProducts();
+  document.getElementById("shop").scrollIntoView({
+    behavior:"smooth"
   });
-
-  document.getElementById("shop").scrollIntoView({behavior:"smooth"});
-  render();
 }
 
-function addToCart(id) {
-  const product = products.find(p=>p.id===id);
-  if(!product) return;
+document.getElementById("filters").addEventListener("click",event=>{
+  const button=event.target.closest(".filter");
+  if(button)selectCategory(button.dataset.cat);
+});
 
-  const item = cart.find(x=>x.id===id);
+document.getElementById("search").addEventListener("input",renderProducts);
+document.getElementById("sort").addEventListener("change",renderProducts);
 
-  if(item) item.qty++;
+/* CART */
+
+function addToCart(id){
+  const product=products.find(p=>p.id===id);
+  if(!product)return;
+
+  const existing=cart.find(item=>item.id===id);
+
+  if(existing)existing.qty++;
   else cart.push({id:id,qty:1});
 
-  saveCart();
-  notify(product.name+" ajouté au panier !");
+  saveData();
+  updateCart();
+  toast("Produit ajouté au panier !");
 }
 
-function changeQty(id,amount) {
-  const item = cart.find(x=>x.id===id);
-  if(!item) return;
+function changeQty(id,amount){
+  const item=cart.find(p=>p.id===id);
+  if(!item)return;
 
-  item.qty += amount;
+  item.qty+=amount;
 
-  if(item.qty<=0) {
-    cart = cart.filter(x=>x.id!==id);
+  if(item.qty<=0){
+    cart=cart.filter(p=>p.id!==id);
   }
 
-  saveCart();
+  saveData();
+  updateCart();
 }
 
-function removeItem(id) {
-  cart = cart.filter(x=>x.id!==id);
-  saveCart();
-  notify("Produit supprimé");
+function removeFromCart(id){
+  cart=cart.filter(p=>p.id!==id);
+  saveData();
+  updateCart();
 }
 
-function getSubtotal() {
-  return cart.reduce((sum,item)=>{
-    const p = products.find(x=>x.id===item.id);
-    return sum+(p ? p.price*item.qty : 0);
+function calculateTotals(){
+  const subtotal=cart.reduce((sum,item)=>{
+    const p=products.find(x=>x.id===item.id);
+    return sum+(p?p.price*item.qty:0);
   },0);
+
+  const shipping=subtotal===0||subtotal>=1000?0:30;
+  const discount=couponApplied?subtotal*0.10:0;
+  const total=Math.max(0,subtotal+shipping-discount);
+
+  return {subtotal,shipping,discount,total};
 }
 
-function getDiscount() {
-  return couponApplied ? getSubtotal()*COUPON_RATE : 0;
-}
+function updateCart(){
+  const container=document.getElementById("cartItems");
+  let count=0;
 
-function getShipping() {
-  return getSubtotal()>=FREE_SHIPPING_LIMIT || getSubtotal()===0 ?
-    0 : SHIPPING_PRICE;
-}
+  cart.forEach(item=>count+=item.qty);
 
-function renderCart() {
-  cart = cart.filter(item=>products.some(p=>p.id===item.id));
+  document.getElementById("count").textContent=count;
 
-  const box = document.getElementById("cartItems");
+  if(!container)return;
 
-  if(!cart.length) {
-    box.innerHTML = '<p class="empty">Votre panier est vide.</p>';
-  } else {
-    box.innerHTML = cart.map(item=>{
-      const p = products.find(x=>x.id===item.id);
+  container.innerHTML="";
 
-      return `
-        <div class="cart-item">
-          <img src="${p.img}" alt="${p.name}">
-          <div style="flex:1">
-            <h4>${p.name}</h4>
-            <p>${money(p.price)}</p>
-            <div class="qty">
-              <button onclick="changeQty(${p.id},-1)">−</button>
-              <span>${item.qty}</span>
-              <button onclick="changeQty(${p.id},1)">+</button>
-            </div>
+  cart.forEach(item=>{
+    const p=products.find(x=>x.id===item.id);
+    if(!p)return;
+
+    container.innerHTML+=`
+      <div class="cart-item">
+        <img src="${escapeHTML(p.image)}" alt="">
+        <div style="flex:1">
+          <h4>${escapeHTML(p.name)}</h4>
+          <p>${money(p.price)}</p>
+          <div class="qty">
+            <button onclick="changeQty(${p.id},-1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${p.id},1)">+</button>
           </div>
-          <button class="remove" onclick="removeItem(${p.id})">Supprimer</button>
         </div>
-      `;
-    }).join("");
+        <button class="remove"
+          onclick="removeFromCart(${p.id})">Supprimer</button>
+      </div>`;
+  });
+
+  if(!cart.length){
+    container.innerHTML='<p class="empty">Votre panier est vide.</p>';
+    couponApplied=false;
   }
 
-  const subtotal = getSubtotal();
-  const shipping = getShipping();
-  const discount = getDiscount();
+  const t=calculateTotals();
 
-  document.getElementById("subtotal").textContent = money(subtotal);
-  document.getElementById("shipping").textContent =
-    shipping===0 ? "Gratuit" : money(shipping);
-  document.getElementById("discount").textContent = money(discount);
-  document.getElementById("total").textContent =
-    money(subtotal+shipping-discount);
-
-  updateHeader();
+  document.getElementById("subtotal").textContent=money(t.subtotal);
+  document.getElementById("shipping").textContent=money(t.shipping);
+  document.getElementById("discount").textContent=money(t.discount);
+  document.getElementById("total").textContent=money(t.total);
+  document.getElementById("checkoutTotal").textContent=money(t.total);
 }
 
-function applyCoupon() {
-  const input = document.getElementById("couponInput").value.trim().toUpperCase();
-  const message = document.getElementById("couponMessage");
-
-  if(input===COUPON_CODE) {
-    couponApplied = true;
-    message.textContent = "Code promo appliqué : -10%";
-    notify("Réduction de 10% appliquée !");
-  } else {
-    couponApplied = false;
-    message.textContent = "Code promo invalide.";
-  }
-
-  renderCart();
-}
-
-function copyCoupon() {
-  if(navigator.clipboard) {
-    navigator.clipboard.writeText(COUPON_CODE)
-      .then(()=>notify("Code NOIRE10 copié !"))
-      .catch(()=>notify("Code promo : NOIRE10"));
-  } else {
-    notify("Code promo : NOIRE10");
-  }
-}
-
-function openCart() {
+function openCart(){
+  updateCart();
   document.getElementById("cartOverlay").classList.add("show");
-  renderCart();
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove("show");
+/* COUPON */
+
+function applyCoupon(){
+  const code=document.getElementById("couponInput").value
+    .trim().toUpperCase();
+
+  const message=document.getElementById("couponMessage");
+
+  if(!cart.length){
+    message.textContent="Votre panier est vide.";
+    return;
+  }
+
+  if(code==="NOIRE10"){
+    couponApplied=true;
+    message.textContent="Code promo appliqué : -10%";
+    toast("Réduction de 10% appliquée !");
+  }else{
+    couponApplied=false;
+    message.textContent="Code promo invalide.";
+  }
+
+  updateCart();
 }
 
-function outsideClose(e,id) {
-  if(e.target.id===id) closeModal(id);
+function copyCoupon(){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText("NOIRE10")
+      .then(()=>toast("Code NOIRE10 copié !"))
+      .catch(()=>toast("Code promo : NOIRE10"));
+  }else{
+    toast("Code promo : NOIRE10");
+  }
 }
 
-function quickView(id) {
-  const p = products.find(x=>x.id===id);
-  if(!p) return;
+/* FAVORITES */
 
-  document.getElementById("quickContent").innerHTML = `
+function toggleFavorite(id){
+  if(favorites.includes(id)){
+    favorites=favorites.filter(x=>x!==id);
+    toast("Retiré des favoris");
+  }else{
+    favorites.push(id);
+    toast("Ajouté aux favoris ♥");
+  }
+
+  saveData();
+  updateFavorites();
+  renderProducts();
+}
+
+function updateFavorites(){
+  document.getElementById("favCount").textContent=favorites.length;
+}
+
+function showFavorites(){
+  const container=document.getElementById("favoriteItems");
+  container.innerHTML="";
+
+  const list=products.filter(p=>favorites.includes(p.id));
+
+  if(!list.length){
+    container.innerHTML='<p class="empty">Aucun favori pour le moment.</p>';
+  }
+
+  list.forEach(p=>{
+    container.innerHTML+=`
+      <div class="cart-item">
+        <img src="${escapeHTML(p.image)}" alt="">
+        <div style="flex:1">
+          <h4>${escapeHTML(p.name)}</h4>
+          <p>${money(p.price)}</p>
+          <button class="add" onclick="addToCart(${p.id})">
+            AJOUTER AU PANIER
+          </button>
+        </div>
+        <button class="remove"
+          onclick="toggleFavorite(${p.id})">Retirer</button>
+      </div>`;
+  });
+
+  document.getElementById("favoritesOverlay").classList.add("show");
+}
+
+function updateFavoritesCount(){
+  document.getElementById("favCount").textContent=favorites.length;
+}
+
+/* QUICK VIEW */
+
+function quickView(id){
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+
+  document.getElementById("quickContent").innerHTML=`
+    <h2>${escapeHTML(p.name)}</h2>
     <div class="quick-layout">
-      <img src="${p.img}" alt="${p.name}">
+      <img src="${escapeHTML(p.image)}" alt="">
       <div>
-        <div class="tag">${p.cat}</div>
-        <h2 style="margin-top:12px">${p.name}</h2>
-        <div class="rating">★★★★★ ${p.rating || "5.0"}</div>
-        <h3 style="color:var(--gold);margin-top:15px">${money(p.price)}</h3>
-        <p>${p.desc}</p>
-        <button class="checkout"
-        onclick="addToCart(${p.id});closeModal('quickOverlay')">
+        <div class="tag">${escapeHTML(p.category)}</div>
+        <div class="rating">★★★★★ ${p.rating||"5.0"}</div>
+        <h2 style="color:var(--gold)">${money(p.price)}</h2>
+        <p>${escapeHTML(p.description||"Produit NOIRÉ premium.")}</p>
+        <button class="checkout" onclick="addToCart(${p.id})">
           AJOUTER AU PANIER
         </button>
       </div>
-    </div>
-  `;
+    </div>`;
 
   document.getElementById("quickOverlay").classList.add("show");
 }
 
-function subscribe(event) {
-  event.preventDefault();
-  notify("Merci pour votre inscription !");
-  event.target.reset();
-}
+/* CHECKOUT */
 
-function openCheckout() {
-  if(!cart.length) {
-    notify("Votre panier est vide.");
+function openCheckout(){
+  if(!cart.length){
+    toast("Votre panier est vide !");
     return;
   }
 
+  updateCart();
   closeModal("cartOverlay");
   document.getElementById("checkoutOverlay").classList.add("show");
 }
 
-function placeOrder(event) {
+function placeOrder(event){
   event.preventDefault();
 
-  if(!cart.length) {
-    notify("Votre panier est vide.");
+  if(!cart.length){
+    toast("Votre panier est vide !");
     return;
   }
 
-  const form = new FormData(event.target);
+  const form=new FormData(event.target);
+  const t=calculateTotals();
 
-  const order = {
-    id:Date.now(),
-    name:form.get("name"),
-    phone:form.get("phone"),
-    city:form.get("city"),
-    email:form.get("email"),
-    address:form.get("address"),
-    payment:form.get("payment"),
-    items:cart.map(item=>{
-      const p = products.find(x=>x.id===item.id);
-      return {name:p.name,price:p.price,qty:item.qty};
-    }),
-    total:getSubtotal()+getShipping()-getDiscount(),
-    date:new Date().toLocaleString("fr-FR")
-  };
-
-  const orders = readStorage("noire-orders",[]);
-  orders.push(order);
-  writeStorage("noire-orders",orders);
-
-  let message = "Bonjour NOIRÉ ! Je souhaite confirmer ma commande.\n\n";
-  message += "Nom: "+order.name+"\n";
-  message += "Téléphone: "+order.phone+"\n";
-  message += "Ville: "+order.city+"\n";
-  message += "Adresse: "+order.address+"\n\n";
-  message += "PRODUITS:\n";
-
-  order.items.forEach(item=>{
-    message += item.name+" x "+item.qty+" = "+money(item.price*item.qty)+"\n";
+  const items=cart.map(item=>{
+    const p=products.find(x=>x.id===item.id);
+    return {
+      id:item.id,
+      name:p.name,
+      price:p.price,
+      quantity:item.qty
+    };
   });
 
-  message += "\nTotal: "+money(order.total);
-  message += "\nPaiement: "+order.payment;
+  const order={
+    id:"NR-"+Date.now(),
+    date:new Date().toLocaleString("fr-FR"),
+    customer:{
+      name:form.get("name"),
+      phone:form.get("phone"),
+      email:form.get("email"),
+      address:form.get("address"),
+      city:form.get("city"),
+      payment:form.get("payment"),
+      notes:form.get("notes")
+    },
+    items:items,
+    subtotal:t.subtotal,
+    shipping:t.shipping,
+    discount:t.discount,
+    total:t.total,
+    status:"En attente"
+  };
 
-  cart = [];
-  couponApplied = false;
-  localStorage.removeItem("noire-cart");
+  orders.unshift(order);
+  saveData();
 
-  saveCart();
+  cart=[];
+  couponApplied=false;
+  document.getElementById("couponInput").value="";
+  document.getElementById("couponMessage").textContent="";
+
+  updateCart();
   closeModal("checkoutOverlay");
+
   event.target.reset();
 
-  notify("Commande enregistrée !");
+  toast("Commande enregistrée avec succès !");
 
-  const whatsappURL =
-    "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
-
-  window.open(whatsappURL,"_blank");
+  alert(
+    "Merci pour votre commande NOIRÉ !\n"+
+    "Numéro : "+order.id+"\n"+
+    "Total : "+money(order.total)
+  );
 }
 
-function openAdmin() {
-  document.getElementById("adminOverlay").classList.add("show");
-  renderAdmin();
+/* MODALS */
+
+function closeModal(id){
+  document.getElementById(id).classList.remove("show");
 }
 
-function renderAdmin() {
-  const orders = readStorage("noire-orders",[]);
-  const totalRevenue = orders.reduce((sum,o)=>sum+o.total,0);
-
-  document.getElementById("adminContent").innerHTML = `
-    <div class="admin-grid">
-      <div class="admin-stat">Produits<strong>${products.length}</strong></div>
-      <div class="admin-stat">Commandes<strong>${orders.length}</strong></div>
-      <div class="admin-stat">Total<strong>${money(totalRevenue)}</strong></div>
-    </div>
-
-    <h3 style="color:var(--gold);margin:20px 0">Ajouter un produit</h3>
-
-    <form id="productForm" class="form-grid">
-      <div class="field">
-        <label>Nom du produit</label>
-        <input name="name" required>
-      </div>
-      <div class="field">
-        <label>Catégorie</label>
-        <select name="cat">
-          <option>Mode</option>
-          <option>Parfums</option>
-          <option>Tech</option>
-          <option>Accessoires</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Prix DH</label>
-        <input name="price" type="number" min="1" required>
-      </div>
-      <div class="field">
-        <label>URL image</label>
-        <input name="img" type="url" required>
-      </div>
-      <div class="field full">
-        <label>Description</label>
-        <input name="desc" required>
-      </div>
-      <div class="field full">
-        <button class="checkout" type="submit">AJOUTER LE PRODUIT</button>
-      </div>
-    </form>
-
-    <h3 style="color:var(--gold);margin:25px 0">Gestion des produits</h3>
-
-    <div>
-      ${products.map(p=>`
-        <div class="admin-product">
-          <div>
-            <strong>${p.name}</strong>
-            <p style="color:var(--gold);margin-top:5px">${money(p.price)}</p>
-          </div>
-          <div class="admin-actions">
-            <button onclick="editProduct(${p.id})">Modifier</button>
-            <button onclick="deleteProduct(${p.id})">Supprimer</button>
-          </div>
-        </div>
-      `).join("")}
-    </div>
-
-    <h3 style="color:var(--gold);margin:25px 0">Dernières commandes</h3>
-
-    <div>
-      ${orders.slice().reverse().map(o=>`
-        <div class="admin-product">
-          <div>
-            <strong>${o.name}</strong>
-            <p style="color:var(--muted);margin-top:5px">${o.phone} · ${o.city}</p>
-            <p style="color:var(--gold);margin-top:5px">${money(o.total)}</p>
-          </div>
-        </div>
-      `).join("") || '<p class="empty">Aucune commande.</p>'}
-    </div>
-
-    <p class="note">
-      Administration locale : les données sont enregistrées dans ce navigateur.
-      Pour une vraie boutique en ligne, une base de données sécurisée est nécessaire.
-    </p>
-  `;
-
-  document.getElementById("productForm").addEventListener("submit",addProduct);
+function outsideClose(event,id){
+  if(event.target.id===id)closeModal(id);
 }
 
-function addProduct(event) {
+/* NEWSLETTER */
+
+function subscribe(event){
   event.preventDefault();
 
-  const form = new FormData(event.target);
+  const email=document.getElementById("newsletterEmail").value;
 
-  const product = {
-    id:Date.now(),
-    name:form.get("name").trim(),
-    cat:form.get("cat"),
-    price:Number(form.get("price")),
-    oldPrice:0,
-    badge:"NEW",
-    desc:form.get("desc").trim(),
-    rating:5,
-    img:form.get("img").trim()
-  };
+  let subscribers=loadData("noire_subscribers",[]);
 
-  if(!product.name || product.price<=0 || !product.img) {
-    notify("Informations invalides.");
+  if(subscribers.includes(email)){
+    toast("Vous êtes déjà inscrit !");
     return;
   }
 
-  products.push(product);
-  persist();
-  render();
-  renderAdmin();
-  notify("Produit ajouté avec succès !");
+  subscribers.push(email);
+  localStorage.setItem(
+    "noire_subscribers",JSON.stringify(subscribers)
+  );
+
+  document.getElementById("newsletterEmail").value="";
+  toast("Bienvenue dans l'univers NOIRÉ !");
 }
 
-function deleteProduct(id) {
-  if(!confirm("Supprimer ce produit ?")) return;
+/* INITIALIZATION */
 
-  products = products.filter(p=>p.id!==id);
-  cart = cart.filter(item=>item.id!==id);
-  favorites = favorites.filter(x=>x!==id);
-
-  persist();
-  writeStorage("noire-favorites",favorites);
-  saveCart();
-  render();
-  renderAdmin();
-
-  notify("Produit supprimé.");
-}
-
-function editProduct(id) {
-  const p = products.find(x=>x.id===id);
-  if(!p) return;
-
-  const name = prompt("Nom du produit:",p.name);
-  if(name===null) return;
-
-  const price = prompt("Prix en DH:",p.price);
-  if(price===null) return;
-
-  const newPrice = Number(price);
-
-  if(!name.trim() || !Number.isFinite(newPrice) || newPrice<=0) {
-    notify("Informations invalides.");
-    return;
-  }
-
-  p.name = name.trim();
-  p.price = newPrice;
-
-  persist();
-  render();
-  renderAdmin();
-  notify("Produit modifié !");
-}
-
-/* INITIALISATION */
-
-function init() {
-  document.getElementById("filters").addEventListener("click",e=>{
-    const b = e.target.closest("button[data-cat]");
-    if(!b) return;
-    selectCategory(b.dataset.cat);
-  });
-
-  document.getElementById("search").addEventListener("input",()=>{
-    render();
-  });
-
-  document.getElementById("sort").addEventListener("change",()=>{
-    render();
-  });
-
-  document.getElementById("checkoutForm").addEventListener("submit",placeOrder);
-
-  updateHeader();
-  render();
-  renderCart();
-}
-
-document.addEventListener("DOMContentLoaded",init);
+renderProducts();
+updateCart();
+updateFavoritesCount();
 </script>
 
-</body>
-</html>
+<script>
+/* =================================
+   NOIRE - ADMINISTRATION
+================================= */
+
+// Mot de passe de démonstration
+const ADMIN_PASSWORD="NOIRE2026";
+
+let adminSection="products";
+
+function openAdmin(){
+  document.getElementById("adminLoginOverlay").classList.add("show");
+}
+
+function adminLogin(event){
+  event.preventDefault();
+
+  const password=document.getElementById("adminPassword").value;
+
+  if(password===ADMIN_PASSWORD){
+    closeModal("adminLoginOverlay");
+    document.getElementById("adminPassword").value="";
+    document.getElementById("adminError").textContent="";
+
+    document.getElementById("adminOverlay").classList.add("show");
+
+    updateAdminStats();
+    showAdminSection("products");
+
+  }else{
+    document.getElementById("adminError").textContent=
+      "Mot de passe incorrect !";
+  }
+}
+
+function adminLogout(){
+  closeModal("adminOverlay");
+  toast("Déconnexion réussie.");
+}
+
+/* DASHBOARD STATISTICS */
+
+function updateAdminStats(){
+  document.getElementById("adminProducts").textContent=
+    products.length;
+
+  document.getElementById("adminOrders").textContent=
+    orders.length;
+
+  const revenue=orders
+    .filter(o=>o.status!=="Annulée")
+    .reduce((sum,o)=>sum+Number(o.total),0);
+
+  document.getElementById("adminRevenue").textContent=
+    money(revenue);
+}
+
+/* ADMIN NAVIGATION */
+
+function showAdminSection(section){
+  adminSection=section;
+
+  const content=document.getElementById("adminContent");
+
+  if(section==="products"){
+    renderAdminProducts();
+  }
+
+  if(section==="orders"){
+    renderAdminOrders();
+  }
+
+  if(section==="add"){
+    renderAddProduct();
+  }
+}
+
+/* PRODUCT MANAGEMENT */
+
+function renderAdminProducts(){
+  const content=document.getElementById("adminContent");
+
+  content.innerHTML=`
+    <h2>Gestion des produits</h2>
+    <p class="note">${products.length} produit(s) dans votre boutique.</p>
+    <div id="adminProductList"></div>
+  `;
+
+  const list=document.getElementById("adminProductList");
+
+  products.forEach(p=>{
+    list.innerHTML+=`
+      <div class="admin-product">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <img src="${escapeHTML(p.image)}"
+               style="width:45px;height:50px;object-fit:cover"
+               alt="">
+          <div>
+            <strong>${escapeHTML(p.name)}</strong>
+            <p style="color:var(--gold);margin-top:5px">
+              ${money(p.price)}
+            </p>
+          </div>
+        </div>
+
+        <div class="admin-actions">
+          <button onclick="editProduct(${p.id})">Modifier</button>
+          <button onclick="deleteProduct(${p.id})">Supprimer</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+/* ADD PRODUCT FORM */
+
+function renderAddProduct(){
+  const content=document.getElementById("adminContent");
+
+  content.innerHTML=`
+    <h2>Ajouter un produit</h2>
+
+    <form onsubmit="saveNewProduct(event)">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Nom du produit *</label>
+          <input name="name" required placeholder="Nom du produit">
+        </div>
+
+        <div class="field">
+          <label>Catégorie *</label>
+          <select name="category" required>
+            <option value="Mode">Mode</option>
+            <option value="Parfums">Parfums</option>
+            <option value="Accessoires">Accessoires</option>
+            <option value="Tech">Tech</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Prix (DH) *</label>
+          <input name="price" type="number" min="0" required>
+        </div>
+
+        <div class="field">
+          <label>Ancien prix (DH)</label>
+          <input name="oldPrice" type="number" min="0">
+        </div>
+
+        <div class="field full">
+          <label>URL de l'image *</label>
+          <input name="image" type="url" required
+                 placeholder="https://example.com/image.jpg">
+        </div>
+
+        <div class="field full">
+          <label>Description</label>
+          <textarea name="description"
+                    placeholder="Description du produit"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Badge</label>
+          <input name="badge" placeholder="NEW">
+        </div>
+
+        <div class="field">
+          <label>Note</label>
+          <input name="rating" type="number"
+                 min="0" max="5" step="0.1" value="5">
+        </div>
+
+      </div>
+
+      <button class="checkout" type="submit">
+        AJOUTER LE PRODUIT
+      </button>
+    </form>
+  `;
+}
+
+function saveNewProduct(event){
+  event.preventDefault();
+
+  const form=new FormData(event.target);
+
+  const product={
+    id:Date.now(),
+    name:form.get("name").trim(),
+    category:form.get("category"),
+    price:Number(form.get("price")),
+    oldPrice:Number(form.get("oldPrice"))||null,
+    image:form.get("image").trim(),
+    description:form.get("description").trim(),
+    badge:form.get("badge").trim()||"NEW",
+    rating:Number(form.get("rating"))||5
+  };
+
+  products.unshift(product);
+
+  saveData();
+  renderProducts();
+  updateAdminStats();
+
+  toast("Produit ajouté avec succès !");
+  showAdminSection("products");
+}
+
+/* EDIT PRODUCT */
+
+function editProduct(id){
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+
+  const content=document.getElementById("adminContent");
+
+  content.innerHTML=`
+    <h2>Modifier le produit</h2>
+
+    <form onsubmit="updateProduct(event,${id})">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Nom</label>
+          <input name="name" value="${escapeHTML(p.name)}" required>
+        </div>
+
+        <div class="field">
+          <label>Catégorie</label>
+          <select name="category">
+            ${["Mode","Parfums","Accessoires","Tech"].map(c=>
+              `<option value="${c}" ${p.category===c?"selected":""}>${c}</option>`
+            ).join("")}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Prix</label>
+          <input name="price" type="number" min="0"
+                 value="${p.price}" required>
+        </div>
+
+        <div class="field">
+          <label>Ancien prix</label>
+          <input name="oldPrice" type="number" min="0"
+                 value="${p.oldPrice||""}">
+        </div>
+
+        <div class="field full">
+          <label>Image URL</label>
+          <input name="image" type="url"
+                 value="${escapeHTML(p.image)}" required>
+        </div>
+
+        <div class="field full">
+          <label>Description</label>
+          <textarea name="description">${escapeHTML(p.description||"")}</textarea>
+        </div>
+
+        <div class="field">
+          <label>Badge</label>
+          <input name="badge" value="${escapeHTML(p.badge||"")}">
+        </div>
+
+        <div class="field">
+          <label>Note</label>
+          <input name="rating" type="number"
+                 min="0" max="5" step="0.1"
+                 value="${p.rating||5}">
+        </div>
+
+      </div>
+
+      <button class="checkout" type="submit">
+        ENREGISTRER LES MODIFICATIONS
+      </button>
+
+      <button type="button" class="quick"
+              onclick="showAdminSection('products')">
+        ANNULER
+      </button>
+    </form>
+  `;
+}
+
+function updateProduct(event,id){
+  event.preventDefault();
+
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+
+  const form=new FormData(event.target);
+
+  p.name=form.get("name").trim();
+  p.category=form.get("category");
+  p.price=Number(form.get("price"));
+  p.oldPrice=Number(form.get("oldPrice"))||null;
+  p.image=form.get("image").trim();
+  p.description=form.get("description").trim();
+  p.badge=form.get("badge").trim()||"NOIRÉ";
+  p.rating=Number(form.get("rating"))||5;
+
+  saveData();
+  renderProducts();
+  updateAdminStats();
+
+  toast("Produit modifié !");
+  showAdminSection("products");
+}
+
+/* DELETE PRODUCT */
+
+function deleteProduct(id){
+  if(!confirm("Voulez-vous vraiment supprimer ce produit ?")){
+    return;
+  }
+
+  products=products.filter(p=>p.id!==id);
+  cart=cart.filter(p=>p.id!==id);
+  favorites=favorites.filter(x=>x!==id);
+
+  saveData();
+  renderProducts();
+  updateCart();
+  updateFavoritesCount();
+  updateAdminStats();
+
+  toast("Produit supprimé !");
+  showAdminSection("products");
+}
+
+/* ORDER MANAGEMENT */
+
+function renderAdminOrders(){
+  const content=document.getElementById("adminContent");
+
+  content.innerHTML=`
+    <h2>Gestion des commandes</h2>
+    <p class="note">${orders.length} commande(s) enregistrée(s).</p>
+    <div id="adminOrderList"></div>
+  `;
+
+  const list=document.getElementById("adminOrderList");
+
+  if(!orders.length){
+    list.innerHTML='<p class="empty">Aucune commande pour le moment.</p>';
+    return;
+  }
+
+  orders.forEach(order=>{
+    const customer=order.customer;
+
+    list.innerHTML+=`
+      <div class="review" style="margin:15px 0">
+
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <strong>${escapeHTML(order.id)}</strong>
+          <span style="color:var(--gold)">${money(order.total)}</span>
+        </div>
+
+        <p style="margin-top:12px">
+          Client : ${escapeHTML(customer.name)}<br>
+          Téléphone : ${escapeHTML(customer.phone)}<br>
+          Ville : ${escapeHTML(customer.city)}<br>
+          Adresse : ${escapeHTML(customer.address)}<br>
+          Paiement : ${escapeHTML(customer.payment)}
+        </p>
+
+        <p style="margin-top:12px;color:var(--gold)">
+          Produits :
+        </p>
+
+        ${order.items.map(item=>`
+          <p>${escapeHTML(item.name)} × ${item.quantity}
+          — ${money(item.price*item.quantity)}</p>
+        `).join("")}
+
+        <p class="note">Date : ${escapeHTML(order.date)}</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>État de la commande</label>
+            <select onchange="changeOrderStatus('${order.id}',this.value)">
+              ${["En attente","Confirmée","En livraison","Livrée","Annulée"].map(s=>
+                `<option value="${s}" ${order.status===s?"selected":""}>${s}</option>`
+              ).join("")}
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Actions</label>
+            <button type="button" class="quick"
+                    onclick="deleteOrder('${order.id}')">
+              SUPPRIMER LA COMMANDE
+            </button>
+          </div>
+        </div>
+
+      </div>
+    `;
+  });
+}
+
+function changeOrderStatus(id,status){
+  const order=orders.find(o=>o.id===id);
+  if(!order)return;
+
+  order.status=status;
+
+  saveData();
+  updateAdminStats();
+
+  toast("Statut de commande mis à jour !");
+}
+
+function deleteOrder(id){
+  if(!confirm("Supprimer cette commande ?"))return;
+
+  orders=orders.filter(o=>o.id!==id);
+
+  saveData();
+  updateAdminStats();
+  renderAdminOrders();
+
+  toast("Commande supprimée !");
+}
+
+/* EXPORT ORDERS TO CSV */
+
+function exportOrders(){
+  if(!orders.length){
+    toast("Aucune commande à exporter.");
+    return;
+  }
+
+  const rows=[
+    ["ID","Date","Nom","Téléphone","Ville","Adresse","Paiement","Total","Statut"]
+  ];
+
+  orders.forEach(o=>{
+    rows.push([
+      o.id,
+      o.date,
+      o.customer.name,
+      o.customer.phone,
+      o.customer.city,
+      o.customer.address,
+      o.customer.payment,
+      o.total,
+      o.status
+    ]);
+  });
+
+  const csv=rows.map(row=>
+    row.map(value=>
+      '"'+String(value??"").replace(/"/g,'""')+'"'
+    ).join(";")
+  ).join("\n");
+
+  const blob=new Blob(
+    ["\uFEFF"+csv],
+    {type:"text/csv;charset=utf-8"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+
+  link.href=url;
+  link.download="NOIRE-commandes.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  toast("Export terminé !");
+}
+
+</script>
