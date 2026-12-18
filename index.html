@@ -833,7 +833,7 @@ footer a {display:block;margin:10px 0}
       </div>
       <div class="field">
         <label>Email</label>
-        <input name="email" type="email">
+        <input name="email" type="email" required>
       </div>
       <div class="field full">
         <label>Adresse complète</label>
@@ -841,9 +841,10 @@ footer a {display:block;margin:10px 0}
       </div>
       <div class="field full">
         <label>Paiement</label>
-        <select name="payment">
-          <option>Paiement à la livraison</option>
-        </select>
+        <select name="payment" required>
+  <option value="cod">Cash on Delivery - الدفع عند الاستلام</option>
+  <option value="charipay">ChariPay - Paiement en ligne</option>
+</select>
       </div>
       <div class="field full">
         <button class="checkout" type="submit">CONFIRMER MA COMMANDE</button>
@@ -867,7 +868,7 @@ footer a {display:block;margin:10px 0}
 <script>
 "use strict";
 
-const WHATSAPP_NUMBER = "212695979661;
+const API_URL = "https://noire-backend.souhailmes90.workers.dev";
 const SHIPPING_PRICE = 30;
 const FREE_SHIPPING_LIMIT = 1000;
 const COUPON_CODE = "NOIRE10";
@@ -1207,65 +1208,120 @@ function openCheckout() {
   document.getElementById("checkoutOverlay").classList.add("show");
 }
 
-function placeOrder(event) {
+
+async function placeOrder(event) {
   event.preventDefault();
 
-  if(!cart.length) {
+  if (!cart.length) {
     notify("Votre panier est vide.");
     return;
   }
 
-  const form = new FormData(event.target);
+  const form = event.target;
+  const submitButton = form.querySelector('button[type="submit"]');
 
-  const order = {
-    id:Date.now(),
-    name:form.get("name"),
-    phone:form.get("phone"),
-    city:form.get("city"),
-    email:form.get("email"),
-    address:form.get("address"),
-    payment:form.get("payment"),
-    items:cart.map(item=>{
-      const p = products.find(x=>x.id===item.id);
-      return {name:p.name,price:p.price,qty:item.qty};
-    }),
-    total:getSubtotal()+getShipping()-getDiscount(),
-    date:new Date().toLocaleString("fr-FR")
+  const formData = new FormData(form);
+
+  const payment = formData.get("payment");
+
+  const orderData = {
+    customer: {
+      name: String(formData.get("name") || "").trim(),
+      phone: String(formData.get("phone") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      city: String(formData.get("city") || "").trim(),
+      address: String(formData.get("address") || "").trim()
+    },
+    items: cart.map(item => ({
+      id: Number(item.id),
+      qty: Number(item.qty)
+    })),
+    coupon: couponApplied ? COUPON_CODE : ""
   };
 
-  const orders = readStorage("noire-orders",[]);
-  orders.push(order);
-  writeStorage("noire-orders",orders);
+  if (
+    !orderData.customer.name ||
+    !orderData.customer.phone ||
+    !orderData.customer.email ||
+    !orderData.customer.city ||
+    !orderData.customer.address
+  ) {
+    notify("Veuillez remplir tous les champs.");
+    return;
+  }
 
-  let message = "Bonjour NOIRÉ ! Je souhaite confirmer ma commande.\n\n";
-  message += "Nom: "+order.name+"\n";
-  message += "Téléphone: "+order.phone+"\n";
-  message += "Ville: "+order.city+"\n";
-  message += "Adresse: "+order.address+"\n\n";
-  message += "PRODUITS:\n";
+  if (payment !== "cod" && payment !== "charipay") {
+    notify("Méthode de paiement invalide.");
+    return;
+  }
 
-  order.items.forEach(item=>{
-    message += item.name+" x "+item.qty+" = "+money(item.price*item.qty)+"\n";
-  });
+  submitButton.disabled = true;
+  submitButton.textContent = "TRAITEMENT EN COURS...";
 
-  message += "\nTotal: "+money(order.total);
-  message += "\nPaiement: "+order.payment;
+  try {
+    const endpoint = payment === "charipay"
+      ? "/api/create-checkout"
+      : "/api/create-order";
 
-  cart = [];
-  couponApplied = false;
-  localStorage.removeItem("noire-cart");
+    const response = await fetch(API_URL + endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(orderData)
+    });
 
-  saveCart();
-  closeModal("checkoutOverlay");
-  event.target.reset();
+    const result = await response.json();
 
-  notify("Commande enregistrée !");
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Impossible de traiter la commande."
+      );
+    }
 
-  const whatsappURL =
-    "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+    if (payment === "charipay") {
+      if (!result.checkoutUrl) {
+        throw new Error("Lien de paiement indisponible.");
+      }
 
-  window.open(whatsappURL,"_blank");
-}
+      notify("Redirection vers ChariPay...");
+
+      window.location.assign(result.checkoutUrl);
+      return;
+    }
+
+    // Cash on Delivery: commande enregistrée dans Cloudflare D1
+
+    cart = [];
+    couponApplied = false;
+
+    localStorage.removeItem("noire-cart");
+
+    saveCart();
+    closeModal("checkoutOverlay");
+
+    form.reset();
+
+    document.getElementById("couponMessage").textContent = "";
+
+    notify("Commande confirmée : " + result.orderId);
+
+    alert(
+      "Merci pour votre commande NOIRÉ !\n\n" +
+      "Numéro de commande : " + result.orderId +
+      "\n\nVotre commande a été enregistrée."
+    );
+
+  } catch (error) {
+    console.error("Order error:", error);
+
+    notify(error.message || "Une erreur est survenue.");
+
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "CONFIRMER MA COMMANDE";
+  }
+ }
 
 function openAdmin() {
   document.getElementById("adminOverlay").classList.add("show");
